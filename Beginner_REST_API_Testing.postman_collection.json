@@ -1,0 +1,188 @@
+{
+  "info": {
+    "_postman_id": "9d1c3a8e-7f12-4c8b-a901-2f3d4e5a6b70",
+    "name": "Beginner REST API Testing - JSONPlaceholder",
+    "description": "Beginner-friendly API testing project covering GET, POST, PUT, DELETE, response validation, and negative checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://jsonplaceholder.typicode.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET - Fetch one post",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/posts/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.have.header('Content-Type', /application\\\\/json/); });",
+              "pm.test('Response contains expected post fields', function () {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.have.property('userId');",
+              "  pm.expect(data).to.have.property('id', 1);",
+              "  pm.expect(data).to.have.property('title').that.is.a('string').and.not.empty;",
+              "  pm.expect(data).to.have.property('body').that.is.a('string');",
+              "});",
+              "pm.test('Response time is below 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET - Filter posts by user",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/posts?userId=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });",
+              "pm.test('Every returned post belongs to user 1', function () {",
+              "  pm.response.json().forEach(function (post) { pm.expect(post.userId).to.eql(1); });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST - Create a post",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"API testing practice\",\n  \"body\": \"Created from a Postman collection\",\n  \"userId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/posts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Created response contains submitted values', function () {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.title).to.eql('API testing practice');",
+              "  pm.expect(data.body).to.eql('Created from a Postman collection');",
+              "  pm.expect(data.userId).to.eql(1);",
+              "  pm.expect(data).to.have.property('id');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT - Update a post",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1,\n  \"title\": \"Updated API testing title\",\n  \"body\": \"Updated using a PUT request\",\n  \"userId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/posts/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Updated values are returned', function () {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.title).to.eql('Updated API testing title');",
+              "  pm.expect(data.body).to.eql('Updated using a PUT request');",
+              "  pm.expect(data.id).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE - Delete a post",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/posts/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response body is empty or an object', function () {",
+              "  const body = pm.response.text();",
+              "  pm.expect(body === '' || body === '{}' || body === 'null').to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative - Fetch a post that does not exist",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/posts/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
